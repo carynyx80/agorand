@@ -118,7 +118,7 @@ export async function buildApp(env: Env, chain: Chain) {
       db.$queryRaw<{ k: string; s: string }[]>`SELECT split_part(account, ':', 3) AS k, (-SUM(amount))::text AS s FROM "LedgerEntry" e JOIN "LedgerTx" t ON t.id = e."txId" WHERE t.kind IN ('swap_fee', 'reorg_reversal') AND account LIKE 'user:%' GROUP BY 1`,
     ]);
     const dtos = await tokenDtos(recent);
-    return { tokens, volumeWei: big(sw._sum.hypeGross).toString(), sniperTaxWei: big(sw._sum.sniperTax).toString(), creatorPaidWei: sums.find((x) => x.k === "stream")?.s ?? "0", cashbackWei: sums.find((x) => x.k === "cashback")?.s ?? "0", recent: dtos.map((t) => ({ symbol: t.symbol, address: t.address, launchedAt: t.launchedAt, sniperTaxWei: t.sniperTaxWei })) };
+    return { mode: env.MODE, tokens, volumeWei: big(sw._sum.hypeGross).toString(), sniperTaxWei: big(sw._sum.sniperTax).toString(), creatorPaidWei: sums.find((x) => x.k === "stream")?.s ?? "0", cashbackWei: sums.find((x) => x.k === "cashback")?.s ?? "0", recent: dtos.map((t) => ({ symbol: t.symbol, address: t.address, launchedAt: t.launchedAt, sniperTaxWei: t.sniperTaxWei })) };
   });
 
   // ---- launch

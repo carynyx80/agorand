@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+**/.data
+**/dist
+**/uploads
+**/test-results
+.git
+apps/web
+packages/contracts

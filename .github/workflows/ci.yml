@@ -1,0 +1,36 @@
+name: CI
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services: { redis: { image: "redis:7", ports: ["6379:6379"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g pnpm@12.23.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm secrets
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+        env: { REDIS_URL: "redis://localhost:6379" }
+      - run: pnpm build
+      - run: pnpm --filter @agorand/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: sh install-deps.sh
+        working-directory: packages/contracts
+      - run: forge test --no-dynamic-test-linking
+        working-directory: packages/contracts
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agorand-api .
