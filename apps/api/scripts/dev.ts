@@ -1,0 +1,10 @@
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { startPg } from "./pg";
+for (const f of ["../../.env", ".env"]) if (existsSync(f)) process.loadEnvFile(f);
+const local = process.env.DATABASE_URL ? null : await startPg("dev", Number(process.env.DEV_PG_PORT ?? 54329), process.env.DEV_FRESH === "true");
+const child = spawn("npx", ["tsx", ...(process.env.DEV_NO_WATCH ? [] : ["watch", "--clear-screen=false"]), "src/index.ts"], { stdio: "inherit", env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL ?? local?.url } });
+let done = false;
+const end = async () => { if (done) return; done = true; child.kill("SIGTERM"); await local?.pg.stop(); process.exit(0); };
+for (const s of ["SIGINT", "SIGTERM"] as const) process.on(s, () => void end());
+child.on("exit", () => void end());

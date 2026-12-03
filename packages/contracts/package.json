@@ -1,0 +1,2 @@
+{ "name": "@agorand/contracts", "version": "0.1.0", "private": true,
+  "scripts": { "deps": "sh install-deps.sh", "build": "forge build src", "test": "forge test --no-dynamic-test-linking", "test:fork": "ELYSIUM_FORK_RPC=${ELYSIUM_RPC_URL:-https://rpc.elysium.kinetiq.xyz} forge test --no-dynamic-test-linking" } }

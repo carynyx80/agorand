@@ -1,0 +1,24 @@
+{
+  "name": "agorand",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @agorand/api --filter @agorand/web dev",
+    "build": "pnpm --filter @agorand/api build && pnpm --filter @agorand/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "test": "pnpm --filter @agorand/shared test && pnpm --filter @agorand/api test",
+    "test:contracts": "pnpm --filter @agorand/contracts test",
+    "test:e2e": "pnpm --filter @agorand/web e2e",
+    "secrets": "node scripts/secret-scan.mjs --all",
+    "prepare": "node scripts/install-hooks.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.30.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@agorand/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "build": "prisma generate && tsup",
+    "start": "prisma migrate deploy && node dist/index.js",
+    "typecheck": "prisma generate && tsc -p .",
+    "test": "tsx scripts/test.ts",
+    "postinstall": "prisma generate",
+    "test:live-fork": "tsx scripts/live-fork.ts"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@agorand/shared": "workspace:*",
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/helmet": "^13.0.1",
+    "@fastify/multipart": "^10.0.0",
+    "@fastify/rate-limit": "^11.0.0",
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.0.2",
+    "@prisma/client": "6.19.3",
+    "@vercel/blob": "^1.0.0",
+    "bullmq": "^5.50.0",
+    "fastify": "^5.3.0",
+    "ioredis": "^5.6.0",
+    "prisma": "6.19.3",
+    "sharp": "^0.34.1",
+    "viem": "^2.31.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.1",
+    "embedded-postgres": "17.5.0-beta.15",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.4",
+    "vitest": "^3.1.0"
+  }
+}
