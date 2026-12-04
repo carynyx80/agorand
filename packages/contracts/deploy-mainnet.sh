@@ -4,6 +4,8 @@
 # The deployer key is typed at a hidden prompt, passed only to forge, and never written to disk or shell history.
 set -euo pipefail
 cd "$(dirname "$0")"
+export PATH="$HOME/.foundry/bin:$HOME/.local/bin:$PATH"
+command -v forge >/dev/null || { echo "Foundry not found. Install it: https://getfoundry.sh"; exit 1; }
 RPC=https://rpc.elysium.kinetiq.xyz
 export V4_POOL_MANAGER=0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1
 export V4_POSITION_MANAGER=0x1d1C51b9d07fD27d36412A2b66CC23D19Eb3E518
