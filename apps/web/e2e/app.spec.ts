@@ -31,6 +31,8 @@ test("reduced motion skips the cinematic", async ({ page }) => {
 });
 test("wallet: reject, connect on wrong chain, add and switch, sign in, reload, account change, disconnect, reconnect", async ({ page, isMobile }) => {
   const w = await mockWallet(page, { chain: 1, rejectFirstConnect: true });
+  // A slow logout must not end the session of a sign-in that finishes before it (seen on slow CI machines).
+  await page.route("**/api/auth/logout", async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue(); });
   await page.goto("/app/discover");
   await connect(page);
   if (isMobile) await page.waitForTimeout(800);

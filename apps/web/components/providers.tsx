@@ -21,11 +21,20 @@ function Auth({ children }: { children: ReactNode }) {
   const { switchChain } = useSwitchChain();
   const asked = useRef("");
   const addr = me.data?.address ?? null;
+  // Sign-out is shared while in flight: RainbowKit and the account check below can both call it, and a late logout
+  // response would clear the session cookie of a sign-in that finished first. Sign-in waits for it.
+  const out = useRef<Promise<void> | null>(null);
   const adapter = useMemo(() => createAuthenticationAdapter({
-    getNonce: async () => (await api<{ nonce: string }>("/auth/nonce")).nonce,
+    getNonce: async () => { await out.current; return (await api<{ nonce: string }>("/auth/nonce")).nonce; },
     createMessage: ({ nonce, address: a }) => createSiweMessage({ domain: location.host, address: a, statement: "Sign in to Agorand. This does not send a transaction.", uri: location.origin, version: "1", chainId: elysium.id, nonce }),
-    verify: async ({ message, signature }) => { try { const r = await api<{ address: string }>("/auth/verify", { message, signature }); qc.setQueryData(["/auth/me"], r); void qc.invalidateQueries(); return true; } catch { return false; } },
-    signOut: async () => { await api("/auth/logout", {}).catch(() => undefined); qc.setQueryData(["/auth/me"], { address: null }); qc.removeQueries({ queryKey: ["/wallet"] }); },
+    verify: async ({ message, signature }) => { await out.current; try { const r = await api<{ address: string }>("/auth/verify", { message, signature }); qc.setQueryData(["/auth/me"], r); void qc.invalidateQueries(); return true; } catch { return false; } },
+    // Signed out locally at once, so a quick reconnect asks for a new signature instead of reusing the old session.
+    signOut: () => (out.current ??= (async () => {
+      await qc.cancelQueries({ queryKey: ["/auth/me"] });
+      qc.setQueryData(["/auth/me"], { address: null });
+      qc.removeQueries({ queryKey: ["/wallet"] });
+      await api("/auth/logout", {}).catch(() => undefined);
+    })().finally(() => { out.current = null; })),
   }), [qc]);
   // A different account in the wallet ends the old session, so nobody acts as the wrong wallet.
   useEffect(() => { if (isConnected && address && addr && address.toLowerCase() !== addr) void adapter.signOut(); }, [isConnected, address, addr, adapter]);
