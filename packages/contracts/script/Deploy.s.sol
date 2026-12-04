@@ -22,7 +22,9 @@ contract Deploy is Script {
 
     function run() external {
         require(block.chainid == 99901, "Elysium mainnet only");
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
+        // Either a private key, or DEPLOYER=<address> with `--browser` so a browser wallet signs.
+        uint256 pk = vm.envOr("DEPLOYER_PRIVATE_KEY", uint256(0));
+        address deployer = pk != 0 ? vm.addr(pk) : vm.envAddress("DEPLOYER");
         IPoolManager pm = IPoolManager(vm.envAddress("V4_POOL_MANAGER"));
         IPositionManager posm = IPositionManager(vm.envAddress("V4_POSITION_MANAGER"));
         IAllowanceTransfer permit2 = IAllowanceTransfer(0x000000000022D473030F116dDEE9F6B43aC78BA3);
@@ -30,7 +32,6 @@ contract Deploy is Script {
         uint256 launchFee = vm.envOr("LAUNCH_FEE_WEI", uint256(0.1 ether));
         require(IPosmView(address(posm)).poolManager() == address(pm), "v4 addresses do not match");
 
-        address deployer = vm.addr(pk);
         bytes memory args = abi.encode(pm, deployer, company, company, Defaults.curve());
         uint160 flags = uint160(
             Hooks.BEFORE_INITIALIZE_FLAG | Hooks.BEFORE_SWAP_FLAG | Hooks.AFTER_SWAP_FLAG
@@ -38,7 +39,8 @@ contract Deploy is Script {
         );
         (address expected, bytes32 salt) = HookMiner.find(CREATE2, flags, type(AgorandHook).creationCode, args);
 
-        vm.startBroadcast(pk);
+        if (pk != 0) vm.startBroadcast(pk);
+        else vm.startBroadcast(deployer);
         AgorandHook hook = new AgorandHook{salt: salt}(pm, deployer, company, company, Defaults.curve());
         require(address(hook) == expected, "hook address");
         AgorandLocker locker = new AgorandLocker(posm, pm, permit2, IOperator(address(hook)));
