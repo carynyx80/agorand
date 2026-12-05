@@ -9,7 +9,7 @@ import { useEnter } from "./cinematic";
 import { HeroOrb } from "./hero-orb";
 import { FeeSteps } from "./fee-steps";
 
-const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com";
+const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com/Agorandxx";
 const Reveal = ({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) => <m.div className={className} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6, delay, ease: [0.2, 0.7, 0.2, 1] }}>{children}</m.div>;
 const FEATURES = [
   ["Locked Forever", "Liquidity cannot leave. Ever.", "The LP position goes to a locker contract with no withdraw function. Every token page links to the proof on chain."],
